@@ -3,7 +3,7 @@ import { api_base } from '@/external/bot-skeleton';
 import { useApiBase } from '@/hooks/useApiBase';
 
 type AnyMessage = Record<string, any>;
-type Candidate = { symbol: string; name: string; contract: 'DIGITOVER' | 'DIGITUNDER'; barrier: number; entryDigit: number; duration: number; confidence: number; sample: number; winRate: number };
+export type Candidate = { symbol: string; name: string; contract: 'DIGITOVER' | 'DIGITUNDER'; barrier: number; entryDigit: number; duration: number; confidence: number; sample: number; winRate: number };
 
 const volatilityMarkets = (symbols: any[]) => symbols.filter(s => /volatility/i.test(String(s.display_name ?? s.submarket ?? '')) || /^R_/.test(String(s.symbol ?? ''))).filter(s => !s.is_trading_suspended);
 
