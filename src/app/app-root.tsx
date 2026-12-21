@@ -46,7 +46,17 @@ const AppRoot = () => {
     useEffect(() => {
         const checkTmbStatus = async () => {
             try {
-                const tmb_status = await isTmbEnabled();
+                // Do not let a slow remote-config request hold the entire app startup.
+                // TMB can finish resolving in the background; the main Deriv Bot UI
+                // should remain available while that optional check is pending.
+                let timeoutId: ReturnType<typeof setTimeout> | undefined;
+                const tmb_status = await Promise.race([
+                    isTmbEnabled(),
+                    new Promise<boolean>(resolve => {
+                        timeoutId = setTimeout(() => resolve(false), 1500);
+                    }),
+                ]);
+                if (timeoutId) clearTimeout(timeoutId);
                 const final_status = tmb_status || window.is_tmb_enabled === true;
 
                 setIsTmbEnabled(final_status);
