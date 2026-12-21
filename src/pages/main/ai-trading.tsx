@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { api_base } from '@/external/bot-skeleton';
 import { useApiBase } from '@/hooks/useApiBase';
 
@@ -93,7 +93,7 @@ export const AIScanner = ({ onUseSignal }: { onUseSignal: (candidate: Candidate)
         <button className='ka-primary' onClick={scan} disabled={scanning || connectionStatus !== 'opened'}>{scanning ? 'SCANNING…' : 'SCAN MARKETS'}</button>
         {scanning && <div className='ka-scan-progress'><div className='ka-scan-pulse' /><strong>{progress || 'Preparing scanner'}</strong><div className='ka-progress-track'><span /></div></div>}
         {error && <p className='ka-message'>{error}</p>}
-        {results.map((c, i) => <article className='ka-signal' key={c.symbol + c.contract + c.barrier + c.entryDigit}>
+        {results.map(c => <article className='ka-signal' key={c.symbol + c.contract + c.barrier + c.entryDigit}>
             <div><strong>{c.name}</strong><small>{c.contract === 'DIGITOVER' ? 'OVER' : 'UNDER'} {c.barrier} · {c.sample} historical samples</small></div>
             <div className='ka-signal-metrics'><span><small>ENTRY DIGIT TRIGGER</small><b>{c.entryDigit}</b></span><span><small>RECOMMENDED DURATION</small><b>{c.duration} tick</b></span><span><small>CONFIDENCE SCORE</small><b>{c.confidence}%</b></span></div>
             <button className='ka-secondary' onClick={() => onUseSignal(c)}>USE SIGNAL</button>
