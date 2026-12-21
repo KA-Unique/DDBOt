@@ -84,7 +84,7 @@ const AppWrapper = observer(() => {
 
     React.useEffect(() => {
         const el_dashboard = document.getElementById('id-dbot-dashboard');
-        const el_last_tab = document.getElementById('id-charts');
+        const el_last_tab = document.getElementById('id-charts') ?? document.getElementById('id-charts--disabled');
 
         const observer_dashboard = new window.IntersectionObserver(
             ([entry]) => {
@@ -161,19 +161,7 @@ const AppWrapper = observer(() => {
             setActiveTour('');
         }
 
-        // Prevent scrolling when tutorial tab is active (only on mobile)
-        const mainElement = document.querySelector('.main__container');
-        if (false && !isDesktop) {
-            document.body.style.overflow = 'hidden';
-            if (mainElement instanceof HTMLElement) {
-                mainElement.classList.add('no-scroll');
-            }
-        } else {
-            document.body.style.overflow = '';
-            if (mainElement instanceof HTMLElement) {
-                mainElement.classList.remove('no-scroll');
-            }
-        }
+
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [active_tab]);
 
