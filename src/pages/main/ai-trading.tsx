@@ -178,7 +178,7 @@ export const AITrading = ({ signal }: { signal: Candidate | null }) => {
             <label>DURATION (TICKS)<select value={duration} onChange={e => setDuration(Number(e.target.value))}><option value='1'>1</option><option value='2'>2</option><option value='3'>3</option></select></label>
             <label>STAKE ({authData?.currency || 'USD'})<input value={stake} onChange={e => setStake(e.target.value)} inputMode='decimal' /></label>
         </div>
-        <button className='ka-primary' disabled={busy || !isAuthorized} onClick={placeTrade}>{busy ? 'CANCEL ARMED TRADE' : 'RUN'}</button>
+        <button className='ka-primary' disabled={!isAuthorized || (busy && !armRef.current)} onClick={placeTrade}>{busy ? (armRef.current ? 'CANCEL ARMED TRADE' : 'TRADE IN PROGRESS…') : 'RUN'}</button>
         {status && <p className='ka-message'>{status}</p>}
         {result && <div className='ka-trade-result'><strong>DERIV PURCHASE CONFIRMED</strong><span>Contract ID: {result.contract_id ?? '—'}</span><span>Purchase price: {result.buy_price ?? result.price ?? '—'}</span><span>Payout: {result.payout ?? '—'}</span></div>}
         <p className='ka-footnote'>RUN waits for the selected entry digit, then buys on the following tick using a fresh quote. Check the market, barrier, duration and stake before buying. Trading can result in loss.</p>
