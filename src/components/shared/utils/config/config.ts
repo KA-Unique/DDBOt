@@ -1,6 +1,8 @@
 import { LocalStorageConstants, LocalStorageUtils, URLUtils } from '@deriv-com/utils';
 import { isStaging } from '../url/helpers';
 
+export const KA_INTEL_APP_ID = '35cFMpKOXEvQdfiQyK8eW';
+
 export const APP_IDS = {
     LOCALHOST: 36300,
     TMP_STAGING: 64584,
@@ -69,32 +71,13 @@ export const getDefaultAppIdAndUrl = () => {
     const server_url = getDefaultServerURL();
 
     if (isTestLink()) {
-        return { app_id: APP_IDS.LOCALHOST, server_url };
+        return { app_id: KA_INTEL_APP_ID, server_url };
     }
 
-    const current_domain = getCurrentProductionDomain() ?? '';
-    const app_id = domain_app_ids[current_domain as keyof typeof domain_app_ids] ?? APP_IDS.PRODUCTION;
-
-    return { app_id, server_url };
+    return { app_id: KA_INTEL_APP_ID, server_url };
 };
 
-export const getAppId = () => {
-    let app_id = null;
-    const config_app_id = window.localStorage.getItem('config.app_id');
-    const current_domain = getCurrentProductionDomain() ?? '';
-
-    if (config_app_id) {
-        app_id = config_app_id;
-    } else if (isStaging()) {
-        app_id = APP_IDS.STAGING;
-    } else if (isTestLink()) {
-        app_id = APP_IDS.LOCALHOST;
-    } else {
-        app_id = domain_app_ids[current_domain as keyof typeof domain_app_ids] ?? APP_IDS.PRODUCTION;
-    }
-
-    return app_id;
-};
+export const getAppId = () => KA_INTEL_APP_ID;
 
 export const getSocketURL = () => {
     const local_storage_server_url = window.localStorage.getItem('config.server_url');
