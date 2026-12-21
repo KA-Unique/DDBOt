@@ -13,6 +13,7 @@ const lastDigit = (quote: number, pip: number) => {
 };
 
 const useDerivRequests = () => {
+    const { connectionStatus } = useApiBase();
     const pending = useRef(new Map<number, { resolve: (v: AnyMessage) => void; reject: (e: Error) => void }>());
     const nextId = useRef(70000);
     useEffect(() => {
@@ -33,7 +34,7 @@ const useDerivRequests = () => {
             pending.current.forEach(p => p.reject(new Error('Connection changed')));
             pending.current.clear();
         };
-    }, []);
+    }, [connectionStatus]);
     return useCallback((payload: AnyMessage) => new Promise<AnyMessage>((resolve, reject) => {
         const api = api_base.api;
         if (!api || api.connection.readyState !== 1) { reject(new Error('Connect to Deriv first.')); return; }
@@ -51,7 +52,7 @@ export const AIScanner = ({ onUseSignal }: { onUseSignal: (candidate: Candidate)
     const [progress, setProgress] = useState('');
     const [results, setResults] = useState<Candidate[]>([]);
     const [error, setError] = useState('');
-    const markets = useMemo(() => volatilityMarkets(api_base.active_symbols as any[]), [connectionStatus]);
+    const markets = volatilityMarkets(api_base.active_symbols as any[]);
     const scan = async () => {
         if (!isAuthorized) { setError('Log in to Deriv before scanning.'); return; }
         if (!markets.length) { setError('Volatility markets are not ready. Reconnect and try again.'); return; }
@@ -64,7 +65,7 @@ export const AIScanner = ({ onUseSignal }: { onUseSignal: (candidate: Candidate)
                 setProgress(`Analysing ${market.display_name || market.symbol} (${i + 1}/${selected.length})`);
                 const response = await request({ ticks_history: market.symbol, end: 'latest', count: 1000, style: 'ticks' });
                 const prices = (response.history?.prices || []).map(Number);
-                const pip = Number(api_base.pip_sizes?.[market.symbol] ?? 2);
+                const pip = Math.abs(Number(api_base.pip_sizes?.[market.symbol] ?? 2));
                 const digits = prices.map(p => lastDigit(p, pip));
                 if (digits.length < 150) continue;
                 const recent = digits.slice(-100);
@@ -134,7 +135,7 @@ export const AITrading = ({ signal }: { signal: Candidate | null }) => {
             const message = raw as AnyMessage;
             const tick = message.tick;
             if (!tick || tick.symbol !== symbol || !armRef.current) return;
-            const pip = Number(api_base.pip_sizes?.[symbol] ?? 2);
+            const pip = Math.abs(Number(api_base.pip_sizes?.[symbol] ?? 2));
             const digit = lastDigit(Number(tick.quote), pip);
             if (armRef.current.phase === 'entry') {
                 if (digit === entryDigit) {
