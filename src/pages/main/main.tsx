@@ -28,6 +28,7 @@ import { Localize, localize } from '@deriv-com/translations';
 import { useDevice } from '@deriv-com/ui';
 import RunPanel from '../../components/run-panel';
 import ChartModal from '../chart/chart-modal';
+import { AITrading, AIScanner, type Candidate } from './ai-trading';
 import Dashboard from '../dashboard';
 import RunStrategy from '../dashboard/run-strategy';
 import './main.scss';
@@ -294,13 +295,13 @@ const AppWrapper = observer(() => {
                                 label={<><LabelPairedChartLineCaptionRegularIcon height='24px' width='24px' fill='var(--text-general)' /><Localize i18n_default_text='AI Trading' /></>}
                                 id='id-ai-trading'
                             >
-                                <div className='ai-trading-wrapper' />
+                                <div className='ai-trading-wrapper'><AITrading signal={selectedSignal} /></div>
                             </div>
                             <div
                                 label={<><LabelPairedObjectsColumnCaptionRegularIcon height='24px' width='24px' fill='var(--text-general)' /><Localize i18n_default_text='AI Scanner' /></>}
                                 id='id-ai-scanner'
                             >
-                                <div className='ai-scanner-wrapper' />
+                                <div className='ai-scanner-wrapper'><AIScanner onUseSignal={signal => { setSelectedSignal(signal); setActiveTab(DBOT_TABS.AI_TRADING); }} /></div>
                             </div>
                             <div
                                 label={<><LabelPairedObjectsColumnCaptionRegularIcon height='24px' width='24px' fill='var(--text-general)' /><Localize i18n_default_text='Bots' /></>}
