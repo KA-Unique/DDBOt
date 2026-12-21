@@ -72,6 +72,7 @@ const AppWrapper = observer(() => {
     const navigate = useNavigate();
     const [left_tab_shadow, setLeftTabShadow] = useState<boolean>(false);
     const [right_tab_shadow, setRightTabShadow] = useState<boolean>(false);
+    const [selectedSignal, setSelectedSignal] = useState<Candidate | null>(null);
 
     let tab_value: number | string = active_tab;
     const GetHashedValue = (tab: number) => {
