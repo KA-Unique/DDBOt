@@ -190,8 +190,18 @@ const AppContent = observer(() => {
         });
     };
 
-    const changeActiveSymbolLoadingState = () => {
+    // Initialize the bot stores and reveal the main interface without waiting
+    // for the active-symbols endpoint. Symbol metadata continues loading below.
+    React.useEffect(() => {
         init();
+        setIsLoading(false);
+        // The store instance is stable for this mounted application.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    const changeActiveSymbolLoadingState = () => {
+        // Render the app shell immediately; market metadata is refreshed in the background.
+        setIsLoading(false);
 
         const retrieveActiveSymbols = () => {
             const { active_symbols } = ApiHelpers.instance;
@@ -244,12 +254,8 @@ const AppContent = observer(() => {
     };
 
     React.useEffect(() => {
-        if (is_api_initialized) {
-            init();
-            setIsLoading(true);
-            if (!client.is_logged_in) {
-                changeActiveSymbolLoadingState();
-            }
+        if (is_api_initialized && !client.is_logged_in) {
+            changeActiveSymbolLoadingState();
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [is_api_initialized]);
